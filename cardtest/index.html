@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<title>카드뉴스 모바일 테스트</title>
+<meta name="claude:search" content="A mobile test page for a vertical 4:5 card-news slider. Three placeholder slides change automatically every five seconds, can be swiped left and right, stop on touch, and can be pinch-zoomed with two fingers. It looks like a dark full-screen image carousel with dots, a progress bar and a status line. Also called an image carousel, slideshow or swipe gallery.">
+<style>
+/* VOICE: 테스트 도구 — 조용하고 정확하게
+   IDEA: 휴대폰 화면 속 카드뉴스 한 장
+   PICTURE: 4:5 카드 자체가 화면의 주인공
+   COLOUR and TYPE: 검정 바탕, 흰 글씨, 노랑 강조 하나 / 시스템 고딕
+   LAYOUT: 카드 가운데, 아래에 점·진행바·상태줄 */
+:root{--bg:#0e0e0f;--ink:#f4f4f2;--dim:#9a9a96;--acc:#ffd60a;--w:min(100vw,calc((100vh - 150px)*.8))}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink)}
+body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.stage{position:relative;width:var(--w);height:calc(var(--w)*1.25);overflow:hidden;background:#000;touch-action:none;border-radius:4px}
+.track{display:flex;height:100%;transform:translate3d(0,0,0)}
+.track.anim{transition:transform .38s cubic-bezier(.2,.7,.2,1)}
+.slide{flex:0 0 100%;height:100%;overflow:hidden;position:relative}
+.zoom{width:100%;height:100%;transform-origin:50% 50%}
+.zoom.anim{transition:transform .25s ease-out}
+.zoom img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+.miss{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--dim);font-size:14px}
+.badge{position:absolute;top:10px;left:10px;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.55);font-size:13px;pointer-events:none}
+
+.bar{width:var(--w);height:3px;background:#2a2a2b;margin-top:10px;overflow:hidden;border-radius:2px}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.ctl{width:var(--w);padding:0 10px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.dots{display:flex}
+.dots button{width:32px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:#555}
+.dots button[aria-current=true]::after{background:var(--ink);width:20px;border-radius:4px}
+.play{min-width:92px;height:44px;border:1px solid #3a3a3b;border-radius:22px;background:#1b1b1c;color:var(--ink);font:inherit;font-size:14px;padding:0 14px;cursor:pointer}
+.play:disabled{opacity:.4}
+.play:focus-visible,.dots button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.st{width:var(--w);padding:0 14px;color:var(--dim);font-size:13px;min-height:2.8em;margin-top:2px}
+.st b{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage" aria-roledescription="carousel" aria-label="카드뉴스">
+  <div class="track" id="track"></div>
+  <div class="badge" id="badge">1 / 3</div>
+</div>
+<div class="bar"><i id="prog"></i></div>
+<div class="ctl">
+  <div class="dots" id="dots"></div>
+  <button class="play" id="play" type="button">일시정지</button>
+</div>
+<div class="st" id="st">좌우로 넘기기 · 두 손가락 확대 · 두 번 탭하면 원래 크기</div>
+
+<script>
+/* ============================================================
+   이미지 교체는 여기만 고치면 됩니다.
+   - images 폴더에 같은 이름으로 덮어쓰면 코드 수정 불필요
+   - 장수를 바꾸려면 아래 목록에 줄을 추가/삭제
+   - 권장 크기: 1080 x 1350 (4:5), JPG 또는 PNG
+   ============================================================ */
+const SLIDES = [
+  'images/slide1.jpg',
+  'images/slide2.jpg',
+  'images/slide3.jpg'
+];
+const INTERVAL = 5000;   // 자동 전환 간격 (ms)
+const MAX_ZOOM = 4;      // 최대 확대 배율
+
+{
+const stage = document.getElementById('stage');
+const track = document.getElementById('track');
+const dotsEl = document.getElementById('dots');
+const playBtn = document.getElementById('play');
+const prog = document.getElementById('prog');
+const badge = document.getElementById('badge');
+const st = document.getElementById('st');
+const N = SLIDES.length;
+
+let idx = 0, playing = true, timer = null, tStart = 0, remain = INTERVAL;
+let scale = 1, tx = 0, ty = 0;
+let mode = null, g = {};
+let lastTap = {t: 0, x: 0, y: 0};
+let note = '';
+
+/* ---------- 슬라이드 생성 ---------- */
+track.innerHTML = SLIDES.map((src, i) =>
+  `<div class="slide" role="group" aria-label="${i + 1} / ${N}"><div class="zoom"><img alt="카드 ${i + 1}" decoding="async"></div></div>`
+).join('');
+const zooms = [...track.querySelectorAll('.zoom')];
+track.querySelectorAll('img').forEach((img, i) => {
+  img.onerror = () => {
+    const m = document.createElement('div');
+    m.className = 'miss';
+    m.textContent = '이미지를 찾을 수 없음: ' + SLIDES[i];
+    img.parentNode.appendChild(m);
+  };
+  img.src = SLIDES[i];
+});
+dotsEl.innerHTML = SLIDES.map((_, i) => `<button type="button" aria-label="${i + 1}번 카드"></button>`).join('');
+const dots = [...dotsEl.children];
+
+/* ---------- 크기 (주소창 높이 변화 대응) ---------- */
+function size() {
+  const vh = (window.visualViewport && visualViewport.height) || window.innerHeight;
+  const vw = document.documentElement.clientWidth;
+  const w = Math.floor(Math.min(vw, (vh - 150) * 0.8));
+  document.documentElement.style.setProperty('--w', Math.max(200, w) + 'px');
+  place(false);
+}
+const W = () => stage.clientWidth;
+const H = () => stage.clientHeight;
+
+/* ---------- 이동 ---------- */
+function place(anim, dx = 0) {
+  track.classList.toggle('anim', !!anim);
+  track.style.transform = `translate3d(${-idx * W() + dx}px,0,0)`;
+}
+function go(i, anim = true) {
+  if (scale > 1) return;
+  idx = (i + N) % N;
+  resetZoom(false);
+  place(anim);
+  render();
+  if (playing) startTimer(true);
+}
+
+/* ---------- 자동 전환 ---------- */
+function startTimer(fresh) {
+  clearTimeout(timer);
+  if (fresh) remain = INTERVAL;
+  tStart = Date.now();
+  timer = setTimeout(() => go(idx + 1), remain);
+  const done = 1 - remain / INTERVAL;
+  prog.style.transition = 'none';
+  prog.style.width = (done * 100) + '%';
+  prog.offsetWidth;
+  prog.style.transition = `width ${remain}ms linear`;
+  prog.style.width = '100%';
+}
+function stopTimer() {
+  clearTimeout(timer);
+  timer = null;
+  const p = getComputedStyle(prog).width;
+  prog.style.transition = 'none';
+  prog.style.width = p;
+}
+function pause(why) {
+  if (playing) { playing = false; stopTimer(); }
+  note = why || '';
+  render();
+}
+function resume() {
+  if (scale > 1) return;
+  playing = true; note = '';
+  startTimer(true);
+  render();
+}
+playBtn.onclick = () => playing ? pause('버튼') : resume();
+dots.forEach((d, i) => d.onclick = () => go(i));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (timer) { clearTimeout(timer); timer = null; } }
+  else if (playing) startTimer(true);
+});
+
+/* ---------- 확대 ---------- */
+function clampPan() {
+  const mx = (scale - 1) * W() / 2, my = (scale - 1) * H() / 2;
+  tx = Math.max(-mx, Math.min(mx, tx));
+  ty = Math.max(-my, Math.min(my, ty));
+}
+function applyZoom(anim) {
+  const z = zooms[idx];
+  z.classList.toggle('anim', !!anim);
+  z.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+}
+function resetZoom(anim) {
+  scale = 1; tx = 0; ty = 0;
+  zooms.forEach(z => { z.classList.toggle('anim', !!anim); z.style.transform = ''; });
+  render();
+}
+
+/* ---------- 상태 표시 ---------- */
+function render() {
+  badge.textContent = `${idx + 1} / ${N}`;
+  dots.forEach((d, i) => d.setAttribute('aria-current', i === idx));
+  playBtn.textContent = playing ? '일시정지' : '재생';
+  playBtn.disabled = scale > 1;
+  if (scale > 1) st.innerHTML = `<b>확대 ×${scale.toFixed(1)}</b> · 자동 전환·페이지 이동 잠금<br>두 번 탭하거나 손가락을 모으면 해제`;
+  else if (playing) st.innerHTML = `자동 전환 중 (${INTERVAL / 1000}초)<br>좌우로 넘기기 · 두 손가락 확대`;
+  else st.innerHTML = `<b>정지됨</b>${note ? ' (' + note + ')' : ''} · 재생 버튼으로 다시 시작<br>좌우로 넘기기 · 두 손가락 확대`;
+}
+
+/* ---------- 터치 ---------- */
+const pt = t => { const r = stage.getBoundingClientRect(); return {x: t.clientX - r.left - r.width / 2, y: t.clientY - r.top - r.height / 2}; };
+const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+const mid = (a, b) => pt({clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2});
+
+function beginPinch(t) {
+  if (mode === 'swipe') place(true);
+  mode = 'pinch';
+  g = {d: dist(t[0], t[1]), m: mid(t[0], t[1]), s: scale, tx, ty};
+}
+function beginOne(t) {
+  const p = pt(t);
+  if (scale > 1) { mode = 'pan'; g = {x: p.x, y: p.y, tx, ty, t0: Date.now(), moved: 0}; }
+  else { mode = 'swipe'; g = {x: p.x, y: p.y, t0: Date.now(), dx: 0, moved: 0}; place(false); }
+}
+
+stage.addEventListener('touchstart', e => {
+  pause('터치');
+  if (e.touches.length >= 2) beginPinch(e.touches);
+  else beginOne(e.touches[0]);
+}, {passive: false});
+
+stage.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const t = e.touches;
+  if (mode === 'pinch' && t.length >= 2) {
+    const s = Math.max(1, Math.min(MAX_ZOOM, g.s * dist(t[0], t[1]) / g.d));
+    const m = mid(t[0], t[1]);
+    tx = m.x - (g.m.x - g.tx) * s / g.s;
+    ty = m.y - (g.m.y - g.ty) * s / g.s;
+    scale = s; clampPan(); applyZoom(false); render();
+  } else if (mode === 'pan' && t.length === 1) {
+    const p = pt(t[0]);
+    g.moved = Math.max(g.moved, Math.hypot(p.x - g.x, p.y - g.y));
+    tx = g.tx + p.x - g.x; ty = g.ty + p.y - g.y;
+    clampPan(); applyZoom(false);
+  } else if (mode === 'swipe' && t.length === 1) {
+    const p = pt(t[0]);
+    let dx = p.x - g.x;
+    g.moved = Math.max(g.moved, Math.hypot(dx, p.y - g.y));
+    if ((idx === 0 && dx > 0) || (idx === N - 1 && dx < 0)) dx *= 0.35;
+    g.dx = dx; place(false, dx);
+  }
+}, {passive: false});
+
+function end(e) {
+  const t = e.touches;
+  if (mode === 'pinch') {
+    if (scale < 1.05) resetZoom(true);
+    if (t.length === 1 && scale > 1) beginOne(t[0]);
+    else mode = t.length ? 'none' : null;
+    render();
+    return;
+  }
+  if (t.length) return;
+  const c = e.changedTouches[0];
+  if (mode === 'swipe') {
+    const dt = Date.now() - g.t0, v = Math.abs(g.dx) / Math.max(dt, 1);
+    if (Math.abs(g.dx) > W() * 0.18 || (Math.abs(g.dx) > 30 && v > 0.4)) {
+      const next = idx + (g.dx < 0 ? 1 : -1);
+      if (next >= 0 && next < N) go(next); else place(true);
+    } else place(true);
+  }
+  if ((mode === 'swipe' || mode === 'pan') && g.moved < 10 && Date.now() - g.t0 < 300) tap(c);
+  mode = null;
+}
+stage.addEventListener('touchend', end);
+stage.addEventListener('touchcancel', end);
+
+/* 두 번 탭: 원래 크기 ↔ 2.5배 */
+function tap(c) {
+  const now = Date.now(), p = pt(c);
+  if (now - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 40) {
+    if (scale > 1) resetZoom(true);
+    else { scale = 2.5; tx = -p.x * 1.5; ty = -p.y * 1.5; clampPan(); applyZoom(true); }
+    render();
+    lastTap.t = 0;
+  } else lastTap = {t: now, x: p.x, y: p.y};
+}
+
+/* iOS Safari 페이지 자체 확대 차단 */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(n =>
+  document.addEventListener(n, e => e.preventDefault(), {passive: false}));
+document.addEventListener('dblclick', e => e.preventDefault());
+
+/* ---------- PC 확인용: 마우스 드래그, 방향키 ---------- */
+let md = null;
+stage.addEventListener('mousedown', e => { pause('클릭'); if (scale > 1) return; md = {x: e.clientX, dx: 0}; place(false); });
+window.addEventListener('mousemove', e => { if (!md) return; md.dx = e.clientX - md.x; place(false, md.dx); });
+window.addEventListener('mouseup', () => {
+  if (!md) return;
+  const dx = md.dx; md = null;
+  const next = idx + (dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > W() * 0.18 && next >= 0 && next < N) go(next); else place(true);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { pause('키보드'); go(idx + 1); }
+  if (e.key === 'ArrowLeft') { pause('키보드'); go(idx - 1); }
+});
+
+window.addEventListener('resize', size);
+if (window.visualViewport) visualViewport.addEventListener('resize', size);
+window.addEventListener('orientationchange', () => setTimeout(size, 300));
+
+size();
+render();
+startTimer(true);
+}
+</script>
+</body>
+</html>
