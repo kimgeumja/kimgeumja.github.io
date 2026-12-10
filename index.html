@@ -98,9 +98,9 @@ img{display:block;max-width:100%}
 .ach h3{font-size:13.5px;font-weight:700;color:var(--gold);margin:0 0 6px}
 .ach p{margin:0;font-size:13.5px;line-height:1.75;color:#b8cabf}
 .tl{list-style:none;margin:0 0 30px;padding:0 0 0 18px;border-left:1px solid rgba(201,163,90,.55)}
-.tl li{position:relative;padding:0 0 15px;font-size:15.5px;line-height:1.5}
-.tl li::before{content:"";position:absolute;left:-22.5px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
-.tl li small{display:block;font-size:13.5px;color:#b8cabf;margin-top:2px}
+.tl li{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 0 9px;font-size:15.5px;line-height:1.45}
+.tl li::before{content:"";position:absolute;left:-22.5px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.tl li small{flex:none;font-size:13.5px;color:#b8cabf;white-space:nowrap}
 .ext h3{font-size:15px;font-weight:700;color:#fff;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.2)}
 .ext ul{list-style:none;margin:0;padding:0}
 .ext li{font-size:15px;padding:5px 0;color:#e5ece7}
@@ -110,13 +110,17 @@ img{display:block;max-width:100%}
   <p class="lbl rv">지회에서 본회까지</p>
   <h2 class="h2 sf rv">협회와 함께한 25년</h2>
   <ul class="tl rv">
-    <li>협회 가입<small>2001년 6월</small></li>
-    <li>경기지회 제8대 회장<small>2016~2018</small></li>
-    <li>경기지회 센터 매입</li>
-    <li>중부지방국세청 정책 핫라인 개설</li>
-    <li>국회 여성기업 정책토론회 토론자<small>2022</small></li>
-    <li>본회 특별부회장<small>2022~현재</small></li>
-    <li>경기지회 고문<small>현재</small></li>
+    <li><span>협회 가입</span><small>2001.6</small></li>
+    <li><span>경기지회 이사</span><small>2004~2006</small></li>
+    <li><span>본회 이사</span><small>2010~2018</small></li>
+    <li><span>경기지회 수석부회장</span><small>2010~2012</small></li>
+    <li><span>경기지회 부회장</span><small>2013~2015</small></li>
+    <li><span>경기지회 제8대 회장</span><small>2016~2018</small></li>
+    <li><span>경기지회 센터 매입</span></li>
+    <li><span>중부지방국세청 정책 핫라인 개설</span></li>
+    <li><span>국회 여성기업 정책토론회 토론자</span><small>2022</small></li>
+    <li><span>본회 특별부회장</span><small>2022~현재</small></li>
+    <li><span>경기지회 고문</span><small>현재</small></li>
   </ul>
   <div class="me rv">
     <p class="lbl">후보 소개</p>
