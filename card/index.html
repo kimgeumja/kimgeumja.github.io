@@ -19,8 +19,8 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFo
 .pg{position:relative;width:100vw;height:100%;overflow:hidden;flex:none}
 .p1{background:linear-gradient(172deg,#5a7091 0%,#3f5678 55%,#30476a 100%)}
 .p2{background:linear-gradient(172deg,#465e83 0%,#334b70 55%,#273e61 100%)}
-.p3{background:linear-gradient(172deg,#364f75 0%,#283f63 55%,#1f3456 100%)}
-.p4{background:linear-gradient(172deg,#2a4166 0%,#1f3456 55%,#18294a 100%)}
+.p3{background:linear-gradient(172deg,#2a4166 0%,#1f3456 55%,#18294a 100%)}
+.p4{background:linear-gradient(172deg,#364f75 0%,#283f63 55%,#1f3456 100%)}
 .p5{background:var(--navy)}
 
 /* 390 x 700 기준 프레임, 화면에 맞춰 비율 유지 축소/확대 */
@@ -58,14 +58,14 @@ body.paused .on .a,body.paused .on .hl,body.paused .seg.cur i,body.paused .on .r
 .p2 .sm{font-size:21px;font-weight:500;line-height:1.55;letter-spacing:-.025em}
 .p2 .sm b{font-weight:700;color:var(--g)}
 
-/* 3장 */
-.p3 .tx{position:absolute;left:20px;right:14px;top:46px}
-.p3 h2{font-size:56px;line-height:1.05;margin-bottom:16px}
+/* 5대 공약 */
+.p3 .tx{position:absolute;left:20px;right:14px;top:46px;bottom:74px;display:flex;flex-direction:column}
+.p3 h2{font-size:56px;line-height:1.05;flex:none}
 .p3 h2 .k{font-size:44px}
-.p3 ol{list-style:none}
-.p3 li{display:grid;grid-template-columns:40px 1fr;align-items:start;padding:11px 0;border-top:1px solid rgba(244,245,247,.28)}
-.p3 li:first-child{border-top:0;padding-top:2px}
-.p3 .n{font-size:27px;font-weight:800;font-style:normal;transform:skewX(-8deg);color:var(--g);line-height:1.15}
+.p3 ol{list-style:none;flex:1;display:flex;flex-direction:column;margin-top:34px}
+.p3 li{flex:1;display:grid;grid-template-columns:40px 1fr;align-items:center;border-top:1px solid rgba(244,245,247,.28)}
+.p3 li:first-child{border-top:0}
+.p3 .n{font-size:27px;font-weight:800;font-style:normal;transform:skewX(-8deg);color:var(--g);line-height:1.15;align-self:center}
 .p3 .t{font-size:22px;font-weight:600;line-height:1.4;letter-spacing:-.035em}
 
 /* 4장 */
@@ -145,22 +145,7 @@ body.paused .on .a,body.paused .on .hl,body.paused .seg.cur i,body.paused .on .r
     </div>
   </section>
 
-  <section class="pg p3" aria-label="3 / 5">
-    <div class="fr">
-      <div class="tx">
-        <h2 class="a hv" style="--d:.3s"><span>5</span><span class="k">대</span> <span class="g k">공약</span></h2>
-        <ol>
-          <li class="a" style="--d:1.0s"><span class="n">01</span><span class="t">정부 예산과 자체 재원,<br>두 바퀴로 협회 살림을 키우겠습니다</span></li>
-          <li class="a" style="--d:2.0s"><span class="n">02</span><span class="t">공공조달·대기업·수출,<br>‘3대 판로’를 뚫겠습니다</span></li>
-          <li class="a" style="--d:3.0s"><span class="n">03</span><span class="t">센터 통합을 완수하고,<br>21개 지회가 하나로 움직이는<br>협회를 만들겠습니다</span></li>
-          <li class="a" style="--d:4.0s"><span class="n">04</span><span class="t">AI를 회원사의 일손으로 만들겠습니다</span></li>
-          <li class="a" style="--d:5.0s"><span class="n">05</span><span class="t">경제6단체로서, K여성의 위상이<br>높아지는 협회를 만들겠습니다</span></li>
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <section class="pg p4" aria-label="4 / 5">
+  <section class="pg p4" aria-label="3 / 5">
     <div class="fr">
       <div class="tx">
         <h2 class="a hv" style="--d:.3s"><span>3</span><span class="k">대</span> <span class="g k">비전</span></h2>
@@ -177,6 +162,21 @@ body.paused .on .a,body.paused .on .hl,body.paused .seg.cur i,body.paused .on .r
           <p class="lead">여성경제인의</p>
           <p class="key"><span class="hv hl" style="--d:5.0s">위상</span><span class="hv">은 높아집니다</span></p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg p3" aria-label="4 / 5">
+    <div class="fr">
+      <div class="tx">
+        <h2 class="a hv" style="--d:.3s"><span>5</span><span class="k">대</span> <span class="g k">공약</span></h2>
+        <ol>
+          <li class="a" style="--d:1.0s"><span class="n">01</span><span class="t">정부 예산과 자체 재원,<br>두 바퀴로 협회 살림을 키우겠습니다</span></li>
+          <li class="a" style="--d:2.0s"><span class="n">02</span><span class="t">공공조달·대기업·수출,<br>‘3대 판로’를 뚫겠습니다</span></li>
+          <li class="a" style="--d:3.0s"><span class="n">03</span><span class="t">센터 통합을 완수하고,<br>21개 지회가 하나로 움직이는<br>협회를 만들겠습니다</span></li>
+          <li class="a" style="--d:4.0s"><span class="n">04</span><span class="t">AI를 회원사의 일손으로 만들겠습니다</span></li>
+          <li class="a" style="--d:5.0s"><span class="n">05</span><span class="t">경제6단체로서, K여성의 위상이<br>높아지는 협회를 만들겠습니다</span></li>
+        </ol>
       </div>
     </div>
   </section>
@@ -209,7 +209,7 @@ body.paused .on .a,body.paused .on .hl,body.paused .seg.cur i,body.paused .on .r
 
 <script>
 {
-const PAGE_MS = [8000, 8000, 13000, 8000, 8000];   // 3장(5대 공약)은 마지막 항목이 나온 뒤 7초 더 머묾
+const PAGE_MS = [8000, 8000, 8000, 13000, 8000];   // 4장(5대 공약)은 마지막 항목이 나온 뒤 7초 더 머묾
 const track = document.getElementById('track');
 const pages = [...document.querySelectorAll('.pg')];
 const bars = document.getElementById('bars');
