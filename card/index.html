@@ -69,14 +69,14 @@ body.paused .on .a,body.paused .on .hl,body.paused .seg.cur i,body.paused .on .r
 .p3 .t{font-size:22px;font-weight:600;line-height:1.4;letter-spacing:-.035em}
 
 /* 4장 */
-.p4 .tx{position:absolute;left:24px;right:16px;top:44px}
-.p4 .lab{font-size:19px;font-weight:600;display:inline-block;padding-bottom:9px;border-bottom:1px solid rgba(244,245,247,.55);min-width:110px}
-.p4 .v1{font-size:46px;font-weight:700;line-height:1.24;margin-top:18px}
-.p4 .v1 .hv{font-size:56px}
-.p4 .sub{font-size:19px;font-weight:500;line-height:1.5;color:var(--dim);margin-top:12px;letter-spacing:-.02em}
-.p4 .blk2{margin-top:30px}
-.p4 .v2{font-size:38px;font-weight:700;line-height:1.28;margin-top:16px}
-.p4 .v2 .hv{font-size:40px}
+.p4 .tx{position:absolute;left:20px;right:14px;top:46px}
+.p4 h2{font-size:56px;line-height:1.05;margin-bottom:12px}
+.p4 h2 .k{font-size:44px}
+.p4 .row{padding:16px 0;border-top:1px solid rgba(244,245,247,.28)}
+.p4 .row:first-of-type{border-top:0}
+.p4 .lead{font-size:24px;font-weight:600;line-height:1.35;letter-spacing:-.02em}
+.p4 .key{font-size:46px;font-weight:800;line-height:1.2;margin-top:2px;letter-spacing:-.02em}
+.p4 .sub{font-size:19px;font-weight:500;line-height:1.5;color:var(--dim);margin-top:10px;letter-spacing:-.02em}
 
 /* 5장 */
 .p5 .photo{height:calc(600px * var(--s,1) + var(--gap,0px));right:calc((100vw - 390px * var(--s,1)) / 2 - 44px * var(--s,1))}
@@ -159,17 +159,19 @@ body.paused .state{opacity:1}
   <section class="pg p4" aria-label="4 / 5">
     <div class="fr">
       <div class="tx">
-        <div class="a" style="--d:.3s">
-          <span class="lab">3대 비전 ①</span>
-          <p class="v1">회원기업은<br><span class="hv hl" style="--d:1.3s">성장</span>하고</p>
+        <h2 class="a hv" style="--d:.3s"><span>3</span><span class="k">대</span> <span class="g k">비전</span></h2>
+        <div class="row a" style="--d:1.0s">
+          <p class="lead">회원기업은</p>
+          <p class="key"><span class="hv hl" style="--d:1.6s">성장</span><span class="hv">하고</span></p>
           <p class="sub">기업 경쟁력 강화로<br>지속가능한 성장을 지원하겠습니다</p>
         </div>
-        <div class="blk2">
-          <span class="a lab" style="--d:2.4s">3대 비전 ②·③</span>
-          <p class="v2">
-            <span class="a" style="--d:2.9s;display:block">협회의 힘은<br><span class="hv hl" style="--d:3.5s">커지고,</span></span>
-            <span class="a" style="--d:4.3s;display:block">여성경제인의<br><span class="hv hl" style="--d:4.9s">위상</span>은<br><span class="hv">높아집니다</span></span>
-          </p>
+        <div class="row a" style="--d:2.8s">
+          <p class="lead">협회의 힘은</p>
+          <p class="key"><span class="hv hl" style="--d:3.4s">커지고,</span></p>
+        </div>
+        <div class="row a" style="--d:4.4s">
+          <p class="lead">여성경제인의</p>
+          <p class="key"><span class="hv hl" style="--d:5.0s">위상</span><span class="hv">은 높아집니다</span></p>
         </div>
       </div>
     </div>
