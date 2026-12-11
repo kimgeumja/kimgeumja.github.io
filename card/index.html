@@ -35,10 +35,12 @@ body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto 
 .bar i{display:block;height:100%;width:0;background:var(--acc)}
 .ctl{width:var(--w);padding:0 10px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
 .dots{display:flex}
-.dots button{width:32px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.dots button{width:26px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:#555}
 .dots button[aria-current=true]::after{background:var(--ink);width:20px;border-radius:4px}
-.play{min-width:92px;height:44px;border:1px solid #3a3a3b;border-radius:22px;background:#1b1b1c;color:var(--ink);font:inherit;font-size:14px;padding:0 14px;cursor:pointer}
+.btns{display:flex;gap:6px}
+.play{min-width:80px;height:44px;border:1px solid #3a3a3b;border-radius:22px;background:#1b1b1c;color:var(--ink);font:inherit;font-size:14px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.play.on{border-color:var(--acc);color:var(--acc)}
 .play:disabled{opacity:.4}
 .play:focus-visible,.dots button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .st{width:var(--w);padding:0 14px;color:var(--dim);font-size:13px;min-height:1.6em;text-align:center}
@@ -54,9 +56,13 @@ body{font:15px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto 
 <div class="bar"><i id="prog"></i></div>
 <div class="ctl">
   <div class="dots" id="dots"></div>
-  <button class="play" id="play" type="button">일시정지</button>
+  <div class="btns">
+    <button class="play" id="music" type="button" aria-pressed="false">♪ 음악 켜기</button>
+    <button class="play" id="play" type="button">일시정지</button>
+  </div>
 </div>
 <div class="st" id="st"></div>
+<audio id="bgm" src="music/bgm.mp3?v=1" loop preload="none" playsinline></audio>
 
 <script>
 /* ============================================================
@@ -170,6 +176,26 @@ dots.forEach((d, i) => d.onclick = () => go(i));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { if (timer) { clearTimeout(timer); timer = null; } }
   else if (playing) startTimer(true);
+});
+
+/* ---------- 배경음악 (버튼을 눌러야 재생) ---------- */
+const bgm = document.getElementById('bgm');
+const musicBtn = document.getElementById('music');
+let musicOn = false;
+function musicUI() {
+  musicBtn.textContent = musicOn ? '♪ 음악 끄기' : '♪ 음악 켜기';
+  musicBtn.classList.toggle('on', musicOn);
+  musicBtn.setAttribute('aria-pressed', musicOn);
+}
+musicBtn.onclick = () => {
+  if (musicOn) { bgm.pause(); musicOn = false; musicUI(); return; }
+  const p = bgm.play();
+  musicOn = true; musicUI();
+  if (p && p.catch) p.catch(() => { musicOn = false; musicUI(); });
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) bgm.pause();
+  else if (musicOn) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); }
 });
 
 /* ---------- 확대 ---------- */
