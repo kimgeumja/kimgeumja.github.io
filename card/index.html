@@ -85,6 +85,13 @@ body.paused .on .a,body.paused .on .hl,body.paused .seg.cur i,body.paused .on .r
 .p5 .cand{font-size:21px;font-weight:600;margin-top:150px;margin-left:3px}
 .p5 .name{font-size:80px;line-height:1.08;margin-top:2px}
 
+/* 음악 버튼 */
+.music{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:6;height:36px;padding:0 14px;border-radius:18px;
+  border:1px solid rgba(244,245,247,.45);background:rgba(15,28,52,.35);color:var(--w);font:inherit;font-size:14px;font-weight:600;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
+.music.on{border-color:var(--g);color:var(--g)}
+.music:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+
 /* 하단 진행 표시 */
 .ui{position:fixed;left:0;right:0;bottom:0;padding:0 20px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;z-index:5}
 .bars{display:flex;gap:6px;width:min(220px,60vw)}
@@ -192,6 +199,9 @@ body.paused .state{opacity:1}
   </section>
 </div>
 
+<button class="music" id="music" type="button" aria-pressed="false">♪ 음악 켜기</button>
+<audio id="bgm" src="music/bgm.mp3?v=1" loop preload="none" playsinline></audio>
+
 <div class="ui">
   <button class="replay" id="replay" type="button">처음부터 다시 보기</button>
   <div class="bars" id="bars"></div>
@@ -287,6 +297,27 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+
+/* 배경음악: 버튼을 눌러야 재생 (모바일 브라우저 정책) */
+const bgm = document.getElementById('bgm');
+const musicBtn = document.getElementById('music');
+let musicOn = false;
+function musicUI() {
+  musicBtn.textContent = musicOn ? '♪ 음악 끄기' : '♪ 음악 켜기';
+  musicBtn.classList.toggle('on', musicOn);
+  musicBtn.setAttribute('aria-pressed', musicOn);
+}
+musicBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (musicOn) { bgm.pause(); musicOn = false; musicUI(); return; }
+  musicOn = true; musicUI();
+  const pr = bgm.play();
+  if (pr && pr.catch) pr.catch(() => { musicOn = false; musicUI(); });
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) bgm.pause();
+  else if (musicOn) { const pr = bgm.play(); if (pr && pr.catch) pr.catch(() => {}); }
+});
 
 window.addEventListener('resize', fit);
 if (window.visualViewport) visualViewport.addEventListener('resize', fit);
